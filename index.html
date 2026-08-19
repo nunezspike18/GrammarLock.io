@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Grammar Lock — Crack the Grammar. Unlock the Door.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="circuit-bg"></div>
+<div id="app">
+
+  <div class="topbar" id="topbar">
+    <div class="brand" onclick="App.goHome()">
+      <div class="glyph">🔐</div> GRAMMAR LOCK
+    </div>
+    <div class="topbar-stats">
+      <span class="xp mono" id="topXp">0 XP</span>
+      <button class="pill-btn" onclick="App.goLevelSelect()">LEVELS</button>
+      <button class="pill-btn" onclick="App.goGuide()">GUIDE</button>
+    </div>
+  </div>
+
+  <!-- HOME -->
+  <div class="screen" id="screen-home">
+    <div class="home-wrap">
+      <svg class="lock-hero" viewBox="0 0 120 120" fill="none">
+        <circle cx="60" cy="60" r="52" stroke="#2f7f76" stroke-width="1" stroke-dasharray="4 6" class="spin-slow"/>
+        <rect x="34" y="52" width="52" height="42" rx="8" fill="#122229" stroke="#5eead4" stroke-width="2"/>
+        <path d="M44 52 V38 a16 16 0 0 1 32 0 V52" stroke="#5eead4" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <circle cx="60" cy="70" r="6" fill="#5eead4"/>
+        <rect x="57" y="70" width="6" height="14" rx="2" fill="#5eead4"/>
+      </svg>
+      <h1 class="home-title">🔐 GRAMMAR <span class="lockword">LOCK</span></h1>
+      <div class="home-tag">"Crack the Grammar. Unlock the Door."</div>
+      <div class="home-actions">
+        <button class="btn btn-primary btn-block" onclick="App.startGamePressed()">▶ START GAME</button>
+        <button class="btn btn-ghost btn-block" onclick="App.goTutorial(true)">📖 HOW TO PLAY</button>
+        <button class="btn btn-ghost btn-block" onclick="App.goGuide()">📘 GRAMMAR GUIDE</button>
+      </div>
+      <div class="grammar-strip mono">
+        G = ({S}, {a,b}, P, S) &nbsp;·&nbsp; S → aSb | ε &nbsp;·&nbsp; L = {ⁿab bⁿa reversed} <b>{aⁿbⁿ | n ≥ 1}</b>
+      </div>
+    </div>
+  </div>
+
+  <!-- TUTORIAL -->
+  <div class="screen hidden" id="screen-tutorial">
+    <div class="panel tut-card">
+      <div class="challenge-kicker">📖 HOW TO PLAY</div>
+      <div id="tutSteps"></div>
+      <button class="btn btn-primary btn-block" id="tutEnterBtn" onclick="App.finishTutorial()">ENTER TRAINING →</button>
+    </div>
+  </div>
+
+  <!-- LEVEL SELECT -->
+  <div class="screen hidden" id="screen-levels">
+    <div id="tierContainer"></div>
+  </div>
+
+  <!-- GAME -->
+  <div class="screen hidden" id="screen-game">
+    <div class="game-top">
+      <div class="level-badge">
+        <span id="gameLevelLabel">LEVEL 1</span>
+        <span class="tag" id="gameDiffTag">EASY</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="levelProgressFill" style="width:0%"></div></div>
+      <div class="level-badge mono" id="gameXpLabel">0 XP</div>
+    </div>
+
+    <div class="door-stage">
+      <svg class="door-svg" id="doorSvg" viewBox="0 0 100 100" fill="none">
+        <rect x="18" y="16" width="64" height="72" rx="6" fill="#122229" stroke="#2f7f76" stroke-width="2"/>
+        <circle id="doorLockRing" cx="50" cy="50" r="14" fill="none" stroke="#f0a94d" stroke-width="3"/>
+        <text id="doorLockIcon" x="50" y="56" text-anchor="middle" font-size="16">🔒</text>
+      </svg>
+    </div>
+
+    <div class="panel challenge-card" id="challengeCard"></div>
+  </div>
+
+  <!-- LEVEL RESULT -->
+  <div class="screen hidden" id="screen-result">
+    <div class="panel result-wrap unlock-flash">
+      <div style="font-size:46px;">🔓</div>
+      <h2 style="margin:0;">DOOR UNLOCKED</h2>
+      <div class="result-stars" id="resultStars">⭐⭐⭐</div>
+      <div class="mono" id="resultXp" style="color:var(--amber);">+100 XP</div>
+      <div style="display:flex; gap:12px; margin-top:14px; flex-wrap:wrap; justify-content:center;">
+        <button class="btn btn-ghost" onclick="App.goLevelSelect()">LEVEL SELECT</button>
+        <button class="btn btn-primary" id="nextLevelBtn" onclick="App.nextLevel()">NEXT LEVEL →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MASTER LOCK -->
+  <div class="screen hidden" id="screen-master">
+    <div class="panel result-wrap unlock-flash">
+      <div style="font-size:52px;">🔓</div>
+      <h2 style="margin:0;">☠️ MASTER LOCK OPENED</h2>
+      <div style="font-size:22px; color:var(--amber);">🏆 GRAMMAR MASTER</div>
+      <p style="color:var(--text-1); max-width:420px;">"You cracked every Grammar Lock."</p>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="v" id="mTotalXp">0</div><div class="l">Total XP</div></div>
+        <div class="stat-box"><div class="v" id="mLevels">0/25</div><div class="l">Levels Completed</div></div>
+        <div class="stat-box"><div class="v" id="mStars">0/75</div><div class="l">Stars</div></div>
+        <div class="stat-box"><div class="v" id="mHints">0</div><div class="l">Hints Used</div></div>
+      </div>
+      <div style="display:flex; gap:12px; margin-top:18px; flex-wrap:wrap; justify-content:center;">
+        <button class="btn btn-ghost" onclick="App.playAgain()">PLAY AGAIN</button>
+        <button class="btn btn-ghost" onclick="App.goLevelSelect()">LEVEL SELECT</button>
+        <button class="btn btn-primary" onclick="App.goGuide()">GRAMMAR GUIDE</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GUIDE -->
+  <div class="screen hidden" id="screen-guide">
+    <div class="back-row"><button class="pill-btn" onclick="App.goBackFromGuide()">← BACK</button></div>
+    <div class="panel guide-block">
+      <h3>THE GRAMMAR</h3>
+      <p class="mono">G = ({S}, {a, b}, P, S)<br>Productions:<br>S → aSb<br>S → ε</p>
+      <p>This grammar generates the language L = {aⁿbⁿ | n ≥ 1}: strings made only of a's and b's, where the number of a's equals the number of b's, and every a comes before every b.</p>
+    </div>
+    <div class="panel guide-block">
+      <h3>DERIVATION EXAMPLE</h3>
+      <div class="deriv-chain">
+        <div>S</div><div class="arrow">↓ apply S → aSb</div>
+        <div>aSb</div><div class="arrow">↓ apply S → aSb</div>
+        <div>aaSbb</div><div class="arrow">↓ apply S → ε</div>
+        <div>aabb</div>
+      </div>
+    </div>
+    <div class="panel guide-block">
+      <h3>VALID STRINGS</h3>
+      <p>These belong to the language because their a's and b's are equal in count and every a precedes every b:</p>
+      <div class="ex-row">
+        <span class="ex-chip good mono">ab</span>
+        <span class="ex-chip good mono">aabb</span>
+        <span class="ex-chip good mono">aaabbb</span>
+      </div>
+    </div>
+    <div class="panel guide-block">
+      <h3>INVALID STRINGS</h3>
+      <p>These do NOT belong to the language:</p>
+      <div class="ex-row">
+        <span class="ex-chip bad mono">aab</span>
+        <span class="ex-chip bad mono">abab</span>
+        <span class="ex-chip bad mono">ba</span>
+      </div>
+      <p style="margin-top:10px;"><b class="mono" style="color:var(--text-0)">aab</b> — unequal counts (2 a's, 1 b). <b class="mono" style="color:var(--text-0)">abab</b> — b appears before the final a's, breaking the order rule. <b class="mono" style="color:var(--text-0)">ba</b> — the b comes before the a.</p>
+    </div>
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
